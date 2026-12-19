@@ -29,13 +29,16 @@ server-side LLM key — never exposed to the client bundle.
    for the LLM intake and lead capture, typed cost engine shared by UI and tests.
 2. **Deterministic cost engine, LLM only for intake:** money maths must be auditable;
    an LLM guessing prices would destroy trust in the headline number.
-3. **Placeholder prices marked unverified in code** (`priceVerified: false`) until each
-   is checked against the provider's official pricing page (PRICING_SOURCES.md, Day 2).
+3. **Prices verified against official provider pages** (19 Dec 2026), with sources,
+   assumptions and unmodelled fees in PRICING_SOURCES.md; the catalog type requires
+   `priceVerified: true` and a check date, enforced by a test.
 4. **localStorage persistence** for form state: no login wall before value, per brief.
 5. TODO: storage choice for leads/reports (Day 4).
 
 ## Status
 
-Day 1 (18 Dec 2026): scaffold, typed catalog structure, cost-engine stub
-(current cost + caching/batch levers, no double-counting), multi-workload form with
-persistence, 3 unit tests. See BUILD_LOG.md.
+Day 1 (18 Dec 2026): scaffold, typed catalog structure, cost-engine stub, multi-workload
+form with persistence, 3 unit tests.
+Day 2 (19 Dec 2026): verified catalog (16 models, 6 providers), PRICING_SOURCES.md,
+MODEL_TIERS.md, full lever waterfall (downgrade, routing, caching, batch, Meterline
+20%), top-3 comparison, 12 unit tests. See BUILD_LOG.md.

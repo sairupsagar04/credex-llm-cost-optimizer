@@ -1,14 +1,35 @@
 "use client";
 import { useEffect, useState } from "react";
-import { MODELS } from "@/lib/models";
-import { analyseWorkload, type WorkloadLine } from "@/lib/cost-engine";
+import { MODELS, isKnownModelId } from "@/lib/models";
+import { analyseWorkload, type QualityRequirement, type TaskType, type WorkloadLine } from "@/lib/cost-engine";
 
 const STORAGE_KEY = "trimline-workload-v1";
 const blankLine = (): WorkloadLine => ({
   id: Math.random().toString(36).slice(2), label: "", modelId: MODELS[0].id,
   requestsPerMonth: 50000, avgInputTokens: 1200, avgOutputTokens: 400,
-  taskType: "chat", quality: "good-enough", repeatedPrefixShare: 0.5, delayableShare: 0,
+  taskType: "chat", quality: "good-enough",
+  repeatedPrefixShare: 0.5, delayableShare: 0, routableShare: 0,
 });
+
+/** Tolerate state saved by earlier versions (new fields, retired model ids). */
+const normalise = (raw: unknown): WorkloadLine[] => {
+  if (!Array.isArray(raw)) return [blankLine()];
+  const lines = raw.map((entry) => {
+    const base = blankLine();
+    const saved = (entry ?? {}) as Partial<WorkloadLine>;
+    return {
+      ...base, ...saved,
+      modelId: saved.modelId && isKnownModelId(saved.modelId) ? saved.modelId : base.modelId,
+      repeatedPrefixShare: saved.repeatedPrefixShare ?? base.repeatedPrefixShare,
+      delayableShare: saved.delayableShare ?? 0,
+      routableShare: saved.routableShare ?? 0,
+    };
+  });
+  return lines.length > 0 ? lines : [blankLine()];
+};
+
+const usd = (n: number) =>
+  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 100 ? 2 : 0 });
 
 export default function WorkloadForm() {
   const [lines, setLines] = useState<WorkloadLine[]>([blankLine()]);
@@ -17,7 +38,7 @@ export default function WorkloadForm() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setLines(JSON.parse(raw) as WorkloadLine[]);
+      if (raw) setLines(normalise(JSON.parse(raw)));
     } catch { /* corrupted state: keep defaults */ }
     setHydrated(true);
   }, []);
@@ -30,7 +51,13 @@ export default function WorkloadForm() {
     setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
 
   const totals = analyseWorkload(lines);
-  const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const leverRows: Array<[string, number]> = [
+    ["Model downgrade", totals.levers.downgradeMonthlyUsd],
+    ["Routing simple requests to a small model", totals.levers.routingMonthlyUsd],
+    ["Prompt caching", totals.levers.cachingMonthlyUsd],
+    ["Batch pricing", totals.levers.batchMonthlyUsd],
+    ["Meterline credits (−20%)", totals.levers.meterlineMonthlyUsd],
+  ];
 
   return (
     <section aria-label="Workload" className="mx-auto w-full max-w-3xl px-6 pb-24">
@@ -42,10 +69,31 @@ export default function WorkloadForm() {
               <input className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.label}
                 onChange={(e) => update(line.id, { label: e.target.value })} placeholder="e.g. Support chat assistant" />
             </label>
-            <label className="mt-3 block text-sm">Current model
-              <select className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.modelId}
-                onChange={(e) => update(line.id, { modelId: e.target.value })}>
-                {MODELS.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm">Current model
+                <select className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.modelId}
+                  onChange={(e) => update(line.id, { modelId: e.target.value })}>
+                  {MODELS.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm">Quality needed
+                <select className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.quality}
+                  onChange={(e) => update(line.id, { quality: e.target.value as QualityRequirement })}>
+                  <option value="frontier">Frontier — hardest tasks only</option>
+                  <option value="good-enough">Good enough — production default</option>
+                  <option value="cheapest">Cheapest that works</option>
+                </select>
+              </label>
+            </div>
+            <label className="mt-3 block text-sm">Task type
+              <select className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.taskType}
+                onChange={(e) => update(line.id, { taskType: e.target.value as TaskType })}>
+                <option value="chat">Chat / assistant</option>
+                <option value="classification">Classification / extraction</option>
+                <option value="summarisation">Summarisation</option>
+                <option value="code">Code</option>
+                <option value="rag">RAG / search answers</option>
+                <option value="agentic">Agentic workflows</option>
               </select>
             </label>
             <div className="mt-3 grid grid-cols-3 gap-3">
@@ -53,6 +101,19 @@ export default function WorkloadForm() {
                 <label key={key} className="text-sm">{label}
                   <input type="number" min={0} className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2"
                     value={line[key]} onChange={(e) => update(line.id, { [key]: Number(e.target.value) })} />
+                </label>
+              ))}
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {([
+                ["repeatedPrefixShare", "% input that repeats (system prompt, docs)"],
+                ["delayableShare", "% that can wait up to 24h (batch)"],
+                ["routableShare", "% simple enough for a small model"],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="text-sm">{label}
+                  <input type="number" min={0} max={100} className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2"
+                    value={Math.round(line[key] * 100)}
+                    onChange={(e) => update(line.id, { [key]: Math.min(100, Math.max(0, Number(e.target.value))) / 100 })} />
                 </label>
               ))}
             </div>
@@ -65,10 +126,40 @@ export default function WorkloadForm() {
       </div>
       <button type="button" onClick={() => setLines((ls) => [...ls, blankLine()])}
         className="mt-4 border border-emerald-700 px-4 py-2 text-sm">+ Add another workload</button>
+
       <div className="mt-8 border-t border-emerald-900 pt-6" aria-live="polite">
-        <p className="text-sm uppercase tracking-widest text-emerald-300">Early estimate (placeholder prices, Day 1)</p>
-        <p className="mt-2 text-3xl">Now {usd(totals.currentMonthlyUsd)}/mo → {usd(totals.optimisedMonthlyUsd)}/mo with caching + batch</p>
-        <p className="mt-1 text-emerald-200">≈ {usd(totals.annualSavingsUsd)} saved per year. Full lever breakdown lands this week.</p>
+        <p className="text-sm uppercase tracking-widest text-emerald-300">Estimate — official list prices checked 19 Dec 2026</p>
+        <p className="mt-2 text-3xl">Now {usd(totals.currentMonthlyUsd)}/mo → {usd(totals.optimisedMonthlyUsd)}/mo optimised</p>
+        <p className="mt-1 text-emerald-200">≈ {usd(totals.annualSavingsUsd)} saved per year.</p>
+        <table className="mt-4 w-full text-sm">
+          <caption className="sr-only">Savings by lever, applied in order so nothing is double-counted</caption>
+          <tbody>
+            {leverRows.map(([label, value]) => (
+              <tr key={label} className="border-b border-emerald-950">
+                <td className="py-1 pr-4">{label}</td>
+                <td className="py-1 text-right">{value > 0 ? `−${usd(value)}/mo` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {totals.results.map((r) => (
+          <div key={r.line.id} className="mt-4 text-sm text-emerald-100/80">
+            <p>
+              <strong className="text-emerald-100">{r.line.label || "Workload"}:</strong>{" "}
+              {r.currentModel.displayName} → {r.recommendedModel.displayName}
+              {r.routingModel.id !== r.recommendedModel.id && r.line.routableShare > 0
+                ? `, simple share routed to ${r.routingModel.displayName}` : ""}
+            </p>
+            <p className="mt-1">
+              Cheapest models meeting your quality bar:{" "}
+              {r.top3.map((c) => `${c.model.displayName} ${usd(c.withLeversMonthlyUsd)}/mo`).join(" · ")}
+            </p>
+          </div>
+        ))}
+        <p className="mt-4 text-xs text-emerald-100/60">
+          List prices only — negotiated discounts, cache-write/storage fees and long-context
+          surcharges are not modelled. See PRICING_SOURCES.md in the repo.
+        </p>
       </div>
     </section>
   );
