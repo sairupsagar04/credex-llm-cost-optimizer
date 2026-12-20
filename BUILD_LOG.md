@@ -42,3 +42,42 @@
 - **Tomorrow:** Results page (headline spend/savings, per-line breakdown, lever chart,
   honest low-savings state), shareable report URL with dynamic OG image, lead capture
   with real storage and rate limiting.
+
+## 2026-12-20 (Day 3)
+- **Hours worked:** (to fill in)
+- **Shipped today:** Results page as a shareable report — `/report/<encoded>`
+  carries the workload itself (versioned JSON, base64url, every field validated
+  against explicit bounds server-side), so a shared link recomputes identical
+  numbers with no database and no login, and cannot be edited into fake savings
+  (an edit just describes a different workload). Headline current → optimised
+  spend with monthly/annual saving, a lever chart (CSS bars, values as text for
+  screen readers), per-workload breakdown with top-3 comparison, and two honest
+  states: "already close to optimal" when the optimisation levers find under 5%
+  (separating real optimisation from the Meterline 20% credit), and a
+  costs-more state when the stated quality bar is above the current models.
+  Dynamic OG image per report (`next/og`) so shared links unfurl with the actual
+  headline numbers; `NEXT_PUBLIC_SITE_URL` sets the absolute origin at deploy.
+  Lead capture after results (never before): `POST /api/leads` with email
+  validation, honeypot, 8 KB body cap and per-IP rate limiting (5 per 10 min);
+  leads stored append-only as JSON Lines (`data/leads.jsonl`, gitignored,
+  `LEADS_FILE` to relocate) with optional `LEAD_WEBHOOK_URL` forwarding for
+  ephemeral-filesystem hosts. Home form gained "View full report" and
+  copy-shareable-link. 8 new tests (report round-trip/tamper/bounds, lead
+  validation, rate limiter) — 20/20 passing; typecheck, lint and production
+  build green; runtime smoke-tested end to end (report 200, OG PNG 1200×630,
+  bad link 404, lead 201/400, honeypot dropped, 6th submission 429).
+- **Learned:** Encoding the workload in the URL beats storing reports for this
+  product — the link is the database, numbers are recomputed by the same engine
+  the tests cover, and there is no report table to leak or expire. The cost is
+  a long URL and a strict validation boundary, both acceptable. `next/og`
+  (Satori) is strict: text divs need a single child node and explicit flex
+  layout, which the first smoke test caught.
+- **Stuck on:** `.github/workflows/ci.yml` still needs a manual push (GitHub App
+  lacks workflows permission). Customer conversations still pending — asks are
+  prepared, replies not yet recorded in CUSTOMER_CONVERSATIONS.md. Exam week:
+  Computer Networks on 24 Dec, submission due the same night, so the build must
+  be submission-ready by 23 Dec.
+- **Tomorrow:** Plain-English LLM intake via a server route with schema
+  validation, inferred-field marking, manual fallback, rate limit / input cap /
+  daily spend cap, PROMPTS.md and validation tests; if no LLM key is configured,
+  ship the fallback path and flag the key need.

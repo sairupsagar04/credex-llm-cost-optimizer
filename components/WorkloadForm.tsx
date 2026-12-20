@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { MODELS, isKnownModelId } from "@/lib/models";
 import { analyseWorkload, type QualityRequirement, type TaskType, type WorkloadLine } from "@/lib/cost-engine";
+import { usd } from "@/lib/format";
+import { reportPath } from "@/lib/report";
 
 const STORAGE_KEY = "trimline-workload-v1";
 const blankLine = (): WorkloadLine => ({
@@ -28,12 +31,10 @@ const normalise = (raw: unknown): WorkloadLine[] => {
   return lines.length > 0 ? lines : [blankLine()];
 };
 
-const usd = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 100 ? 2 : 0 });
-
 export default function WorkloadForm() {
   const [lines, setLines] = useState<WorkloadLine[]>([blankLine()]);
   const [hydrated, setHydrated] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     try {
@@ -156,6 +157,34 @@ export default function WorkloadForm() {
             </p>
           </div>
         ))}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link
+            href={reportPath(lines)}
+            className="border border-emerald-400 bg-emerald-400 px-4 py-2 font-medium text-emerald-950"
+          >
+            View full report
+          </Link>
+          <button
+            type="button"
+            className="border border-emerald-700 px-4 py-2 text-sm"
+            onClick={async () => {
+              const url = `${window.location.origin}${reportPath(lines)}`;
+              try {
+                await navigator.clipboard.writeText(url);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2500);
+              } catch {
+                window.prompt("Copy your shareable report link:", url);
+              }
+            }}
+          >
+            {copied ? "Link copied ✓" : "Copy shareable report link"}
+          </button>
+          <span className="text-xs text-emerald-100/60">
+            The link carries the workload itself — anyone opening it sees these exact numbers,
+            recomputed server-side. No login.
+          </span>
+        </div>
         <p className="mt-4 text-xs text-emerald-100/60">
           List prices only — negotiated discounts, cache-write/storage fees and long-context
           surcharges are not modelled. See PRICING_SOURCES.md in the repo.

@@ -20,3 +20,16 @@ discount does not stack with caching, and DeepSeek (no batch API, peak/off-peak
 pricing) is costed at peak rates. Tier mapping and its limits are in MODEL_TIERS.md:
 same tier is not a claim of identical quality, and cross-provider switches need the
 team's own evals.
+
+## 2026-12-20
+Results are now a shareable report: the workload is encoded into the URL
+(versioned, base64url) and recomputed server-side by the same cost engine the
+tests cover, so a shared link shows identical numbers and cannot be edited
+into inflated savings. Decoding treats the payload as untrusted — unknown
+models, bad enums, out-of-bounds volumes and oversized payloads all 404. The
+report separates optimisation savings from the Meterline 20% credit and says
+"already close to optimal" when the levers find under 5%, instead of dressing
+the credit up as optimisation. Each report gets a dynamic OG image with its
+own headline numbers. Lead capture sits after the results: validated,
+honeypotted, rate-limited (5/IP/10 min), stored as append-only JSON Lines with
+optional webhook forwarding for hosts with ephemeral filesystems.
