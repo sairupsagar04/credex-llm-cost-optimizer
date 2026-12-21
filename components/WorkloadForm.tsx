@@ -5,6 +5,8 @@ import { MODELS, isKnownModelId } from "@/lib/models";
 import { analyseWorkload, type QualityRequirement, type TaskType, type WorkloadLine } from "@/lib/cost-engine";
 import { usd } from "@/lib/format";
 import { reportPath } from "@/lib/report";
+import type { IntakeField } from "@/lib/intake";
+import IntakeBox from "./IntakeBox";
 
 const STORAGE_KEY = "trimline-workload-v1";
 const blankLine = (): WorkloadLine => ({
@@ -35,6 +37,10 @@ export default function WorkloadForm() {
   const [lines, setLines] = useState<WorkloadLine[]>([blankLine()]);
   const [hydrated, setHydrated] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Fields the plain-English intake assumed, per line id. Editing a field
+  // clears its tag: once the visitor has touched it, it is their number.
+  const [inferred, setInferred] = useState<Record<string, IntakeField[]>>({});
+  const [intakeWarnings, setIntakeWarnings] = useState<string[]>([]);
 
   useEffect(() => {
     try {
@@ -48,8 +54,37 @@ export default function WorkloadForm() {
     if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines, hydrated]);
 
-  const update = (id: string, patch: Partial<WorkloadLine>) =>
+  const update = (id: string, patch: Partial<WorkloadLine>) => {
     setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+    setInferred((prev) => {
+      if (!prev[id]) return prev;
+      const remaining = prev[id].filter((f) => !(f in patch));
+      return { ...prev, [id]: remaining };
+    });
+  };
+
+  const applyIntake = (
+    intakeLines: WorkloadLine[],
+    intakeInferred: IntakeField[][],
+    warnings: string[],
+  ) => {
+    const withIds = intakeLines.map((l) => ({
+      ...l,
+      id: Math.random().toString(36).slice(2),
+    }));
+    setLines(withIds);
+    setInferred(
+      Object.fromEntries(withIds.map((l, i) => [l.id, intakeInferred[i] ?? []])),
+    );
+    setIntakeWarnings(warnings);
+  };
+
+  const inferredTag = (line: WorkloadLine, field: IntakeField) =>
+    inferred[line.id]?.includes(field) ? (
+      <span className="ml-2 border border-amber-400/60 px-1 text-[10px] uppercase tracking-widest text-amber-300">
+        inferred
+      </span>
+    ) : null;
 
   const totals = analyseWorkload(lines);
   const leverRows: Array<[string, number]> = [
@@ -61,23 +96,38 @@ export default function WorkloadForm() {
   ];
 
   return (
+    <>
+    <IntakeBox onLines={applyIntake} />
     <section aria-label="Workload" className="mx-auto w-full max-w-3xl px-6 pb-24">
+      {(intakeWarnings.length > 0 ||
+        Object.values(inferred).some((fields) => fields.length > 0)) && (
+        <div role="status" className="mb-4 border border-amber-400/40 p-4 text-sm text-amber-100">
+          <p>
+            Filled from your description. Fields marked “inferred” were
+            assumed because the description did not state them — check them
+            before trusting the numbers.
+          </p>
+          {intakeWarnings.map((warning) => (
+            <p key={warning} className="mt-1">{warning}</p>
+          ))}
+        </div>
+      )}
       <div className="space-y-4">
         {lines.map((line, i) => (
           <fieldset key={line.id} className="rounded-none border border-emerald-900 bg-[#101714] p-5">
             <legend className="px-2 text-sm uppercase tracking-widest text-emerald-300">Workload {i + 1}</legend>
-            <label className="block text-sm">What is it?
+            <label className="block text-sm">What is it?{inferredTag(line, "label")}
               <input className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.label}
                 onChange={(e) => update(line.id, { label: e.target.value })} placeholder="e.g. Support chat assistant" />
             </label>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm">Current model
+              <label className="block text-sm">Current model{inferredTag(line, "modelId")}
                 <select className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.modelId}
                   onChange={(e) => update(line.id, { modelId: e.target.value })}>
                   {MODELS.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
                 </select>
               </label>
-              <label className="block text-sm">Quality needed
+              <label className="block text-sm">Quality needed{inferredTag(line, "quality")}
                 <select className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.quality}
                   onChange={(e) => update(line.id, { quality: e.target.value as QualityRequirement })}>
                   <option value="frontier">Frontier — hardest tasks only</option>
@@ -86,7 +136,7 @@ export default function WorkloadForm() {
                 </select>
               </label>
             </div>
-            <label className="mt-3 block text-sm">Task type
+            <label className="mt-3 block text-sm">Task type{inferredTag(line, "taskType")}
               <select className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2" value={line.taskType}
                 onChange={(e) => update(line.id, { taskType: e.target.value as TaskType })}>
                 <option value="chat">Chat / assistant</option>
@@ -99,7 +149,7 @@ export default function WorkloadForm() {
             </label>
             <div className="mt-3 grid grid-cols-3 gap-3">
               {([["requestsPerMonth", "Requests / month"], ["avgInputTokens", "Avg input tokens"], ["avgOutputTokens", "Avg output tokens"]] as const).map(([key, label]) => (
-                <label key={key} className="text-sm">{label}
+                <label key={key} className="text-sm">{label}{inferredTag(line, key)}
                   <input type="number" min={0} className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2"
                     value={line[key]} onChange={(e) => update(line.id, { [key]: Number(e.target.value) })} />
                 </label>
@@ -111,7 +161,7 @@ export default function WorkloadForm() {
                 ["delayableShare", "% that can wait up to 24h (batch)"],
                 ["routableShare", "% simple enough for a small model"],
               ] as const).map(([key, label]) => (
-                <label key={key} className="text-sm">{label}
+                <label key={key} className="text-sm">{label}{inferredTag(line, key)}
                   <input type="number" min={0} max={100} className="mt-1 w-full bg-[#0b0f0e] border border-emerald-900 p-2"
                     value={Math.round(line[key] * 100)}
                     onChange={(e) => update(line.id, { [key]: Math.min(100, Math.max(0, Number(e.target.value))) / 100 })} />
@@ -191,5 +241,6 @@ export default function WorkloadForm() {
         </p>
       </div>
     </section>
+    </>
   );
 }

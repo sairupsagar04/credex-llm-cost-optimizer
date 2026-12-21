@@ -28,9 +28,13 @@ Environment variables (all optional locally):
   (default `./data/leads.jsonl`, gitignored).
 - `LEAD_WEBHOOK_URL` — if set, each lead is also POSTed as JSON to this
   endpoint (use on hosts with ephemeral filesystems).
-
-The plain-English intake (Day 4) will add a server-side LLM key — never
-exposed to the client bundle.
+- `INTAKE_LLM_API_KEY` — enables the plain-English intake. Server-side
+  only, never exposed to the client bundle; without it intake returns
+  503 and the manual form is the path.
+- `INTAKE_LLM_BASE_URL` / `INTAKE_LLM_MODEL` — OpenAI-compatible endpoint
+  and extraction model (defaults: OpenAI, `gpt-6-luna`).
+- `INTAKE_DAILY_BUDGET_USD` — daily visitor-cost cap for intake
+  (default $4, hard-clamped under $5). See PROMPTS.md.
 
 ## Decisions (draft — five trade-offs, finalised Day 6)
 
@@ -61,3 +65,8 @@ URL, recomputed server-side) with headline spend/savings, lever chart,
 per-workload breakdown, honest low-savings and costs-more states, dynamic OG
 image per report, and lead capture after results (validation, honeypot, rate
 limiting, JSON Lines storage + optional webhook). 20 unit tests.
+Day 4 (21 Dec 2026): plain-English intake (`POST /api/intake`, server-side LLM
+extraction only — never pricing), schema validation with inferred-field
+marking, manual-form fallback, rate limit + input cap + daily spend cap under
+$5, PROMPTS.md. Ships dark until `INTAKE_LLM_API_KEY` is set on the host.
+33 unit tests.

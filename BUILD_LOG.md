@@ -81,3 +81,43 @@
   validation, inferred-field marking, manual fallback, rate limit / input cap /
   daily spend cap, PROMPTS.md and validation tests; if no LLM key is configured,
   ship the fallback path and flag the key need.
+
+## 2026-12-21 (Day 4)
+- **Hours worked:** (to fill in)
+- **Shipped today:** Plain-English intake. `POST /api/intake` sends the
+  visitor's description (20–2,000 chars) to a server-side LLM
+  (OpenAI-compatible endpoint, small extraction model, temperature 0,
+  JSON mode, 1,200-token output cap, 25 s timeout) whose only job is
+  extracting workload fields — it never prices anything; the cost engine
+  still computes every number. Output is validated as untrusted input
+  (`lib/intake.ts`): unknown models/enums, wrong types and out-of-bounds
+  numbers drop that line with a visible warning; unstated fields return
+  null, get documented conservative defaults (shares 0, so nothing
+  invents a saving) and are marked "inferred" in the form until edited;
+  percentage shares are converted and marked inferred; extra fields are
+  stripped so no prices/savings can be smuggled in. Guardrails: 5
+  calls/IP/10 min rate limit, 8 KB body cap, and a daily spend cap
+  (default $4, hard-clamped under the brief's $5) charged at worst-case
+  estimate before each call. PROMPTS.md documents the verbatim prompt
+  (generated from code, catalog list included), validation and caps.
+  13 new tests (validation, inferred marking, prompt contents, budget)
+  — 33/33 passing; typecheck, lint and production build green;
+  smoke-tested against a mock LLM endpoint (valid line kept with
+  inferred tags, hallucinated-model line dropped with warning) and
+  with no key configured (503 + manual form fallback, key absent from
+  the client bundle).
+- **Learned:** The prompt is not the security boundary — validation is.
+  Designing the schema around `null` for "not stated" is what makes
+  inferred-field marking honest instead of decorative, and charging the
+  daily budget at worst-case cost before the call makes the <$5/day cap
+  an upper bound rather than an average.
+- **Stuck on:** No LLM API key is configured yet, so intake ships dark:
+  the manual form is the live path until a key is set in the host's
+  environment (server-side only, never in chat or the repo).
+  `.github/workflows/ci.yml` still needs a manual push (GitHub App lacks
+  workflows permission). Customer conversations still pending — asks
+  prepared, replies not yet recorded. Computer Networks exam and the
+  submission deadline are both 24 Dec, so submission-ready by 23 Dec.
+- **Tomorrow:** ARCHITECTURE.md, GTM.md, UNIT_ECONOMICS.md,
+  LANDING_COPY.md, METRICS.md, TESTS.md; deploy and verify the live URL
+  incognito; Lighthouse check and fixes.

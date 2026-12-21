@@ -33,3 +33,20 @@ the credit up as optimisation. Each report gets a dynamic OG image with its
 own headline numbers. Lead capture sits after the results: validated,
 honeypotted, rate-limited (5/IP/10 min), stored as append-only JSON Lines with
 optional webhook forwarding for hosts with ephemeral filesystems.
+
+## 2026-12-21
+Plain-English intake shipped, dark until a key is configured. The LLM
+only extracts fields; it never prices or computes savings. The schema
+uses `null` for "not stated", which is what makes inferred-field marking
+honest: defaults are conservative (shares 0 — no invented caching/batch
+saving) and every assumed field is tagged in the form until edited.
+Model output is validated as untrusted input: hallucinated models drop
+the line with a warning rather than being repaired into a fabricated
+baseline, percentage shares convert and get tagged, extra fields are
+stripped. Cost guardrails stack: 2,000-char input cap, 5 calls/IP/10
+min, 1,200-token output cap, and a daily budget (default $4, clamped
+under $5) reserved at worst-case estimate before each call. The budget
+and rate limiter are in-memory per instance — documented in PROMPTS.md,
+not dressed up as distributed. No key is configured yet, so the route
+returns 503 and the manual form is the live path; smoke-tested both
+that and a mock LLM endpoint end to end.
