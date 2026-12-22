@@ -50,3 +50,19 @@ and rate limiter are in-memory per instance — documented in PROMPTS.md,
 not dressed up as distributed. No key is configured yet, so the route
 returns 503 and the manual form is the live path; smoke-tested both
 that and a mock LLM endpoint end to end.
+
+## 2026-12-22
+Docs and deploy day. ARCHITECTURE, GTM, UNIT_ECONOMICS, LANDING_COPY,
+METRICS and TESTS written from the actual code — unit economics shows
+its assumptions and arithmetic instead of presenting invented numbers
+as results, and METRICS is a measurement plan that says plainly that
+nothing has been collected yet. Deployed to Render (free tier,
+auto-deploy from main) at trimline-llm-cost-optimizer.onrender.com and
+verified live: report links unfurl with absolute OG URLs now that
+`metadataBase` falls back to the host's external URL, tampered links
+404, intake returns 503 with the manual form until a key is set on the
+host. Lighthouse mobile on the production build: 99/100/100. The
+honest caveats: free-tier cold starts (~1 min after idle) are the real
+performance risk, and Lighthouse ran against the local production
+build, not the live URL, for sandbox proxy reasons — both recorded in
+BUILD_LOG.md.

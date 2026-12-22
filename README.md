@@ -8,8 +8,9 @@ Built for the Credex Web Development Intern assignment (Round 1, fictional compa
 **Name:** "Trimline" = trimming the bill down to the line it should be on. Short,
 sayable, and it describes the outcome (a smaller number) rather than the mechanism.
 
-**Live URL:** TODO (deploy Day 5, 22 Dec)
-**Screenshots / demo video:** TODO (Day 5-6)
+**Live URL:** https://trimline-llm-cost-optimizer.onrender.com (Render free
+tier — first hit after idle can take ~1 minute to wake; warm TTFB ~0.5 s)
+**Screenshots / demo video:** TODO (Day 6)
 
 ## Quick start
 
@@ -70,3 +71,11 @@ extraction only — never pricing), schema validation with inferred-field
 marking, manual-form fallback, rate limit + input cap + daily spend cap under
 $5, PROMPTS.md. Ships dark until `INTAKE_LLM_API_KEY` is set on the host.
 33 unit tests.
+Day 5 (22 Dec 2026): ARCHITECTURE.md, GTM.md, UNIT_ECONOMICS.md (labelled
+assumptions, no measured numbers claimed), LANDING_COPY.md, METRICS.md
+(measurement plan — nothing collected yet), TESTS.md. Deployed to Render
+from this repo (auto-deploy on push to main) and verified live: home 200,
+shareable report 200 with correct absolute OG image URL, OG PNG 1200×630,
+bad report link 404, intake 503 + manual fallback (no key configured).
+Lighthouse mobile against the production build: Performance 99,
+Accessibility 100, Best Practices 100 (brief targets 85/90/90).

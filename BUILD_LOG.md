@@ -121,3 +121,44 @@
 - **Tomorrow:** ARCHITECTURE.md, GTM.md, UNIT_ECONOMICS.md,
   LANDING_COPY.md, METRICS.md, TESTS.md; deploy and verify the live URL
   incognito; Lighthouse check and fixes.
+
+## 2026-12-22 (Day 5)
+- **Hours worked:** (to fill in)
+- **Shipped today:** The remaining product documents — ARCHITECTURE.md
+  (shape, trust boundaries, what changes at scale), GTM.md (wedge,
+  30-day launch sequence, channels deliberately not used),
+  UNIT_ECONOMICS.md (labelled assumptions with the arithmetic shown;
+  the supply-side credit margin is flagged as the unproven assumption
+  the whole model hangs on), LANDING_COPY.md (the copy actually
+  shipped, quoted verbatim, with reasoning), METRICS.md (funnel
+  definitions and kill/continue thresholds — no metrics collected yet,
+  none claimed) and TESTS.md (all 33 tests mapped against the brief's
+  requirements). Deployed: Render web service
+  `trimline-llm-cost-optimizer` (free tier, Oregon, auto-deploy on push
+  to main) live at https://trimline-llm-cost-optimizer.onrender.com.
+  Verified live with no login: home 200, shareable report 200 with the
+  correct absolute OG image URL (host external URL now feeds
+  `metadataBase`, so OG links resolve without manual env config), OG
+  PNG 1200×630, tampered report link 404, intake 503 with the manual
+  form as fallback (still no key configured). Lighthouse mobile
+  (simulated throttling) against the production build: Performance 99,
+  Accessibility 100, Best Practices 100 — above the brief's 85/90/90.
+  Typecheck, lint, 33/33 tests and production build green.
+- **Learned:** The free-tier host is the performance risk, not the app:
+  warm TTFB is ~0.5 s but the first hit after idle wakes the instance
+  (~1 minute). Lighthouse was run against the local production build —
+  the same build that is deployed — because the sandbox browser cannot
+  reach the live URL through its proxy; the live URL was verified
+  separately by direct requests. Recording that distinction rather
+  than claiming a live Lighthouse score.
+- **Stuck on:** `.github/workflows/ci.yml` still needs a manual push
+  (GitHub App lacks workflows permission) — the one required file not
+  yet in the repo besides RETRO.md (Day 6). Customer conversations
+  still pending — asks prepared, replies not yet recorded. Intake
+  still dark until `INTAKE_LLM_API_KEY` is set in the Render
+  environment. Computer Networks exam and the submission deadline are
+  both 24 Dec, so submission-ready by 23 Dec.
+- **Tomorrow:** Polish, README screenshots/decisions finalised,
+  RETRO.md draft from this log (self-ratings left for Arc), final
+  checklist against every brief requirement, submission answers
+  prepared for Arc's approval.
