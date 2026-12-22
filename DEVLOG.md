@@ -66,3 +66,16 @@ honest caveats: free-tier cold starts (~1 min after idle) are the real
 performance risk, and Lighthouse ran against the local production
 build, not the live URL, for sandbox proxy reasons — both recorded in
 BUILD_LOG.md.
+
+Later on 22 Dec the three customer conversations landed: Arc asked
+friends how they cut their API costs and relayed the replies —
+gateway/free tokens plus a local Qwen under an orchestrator with low
+limits; Claude Code with community skills/context repos to cut token
+cost; and free models for most tasks with a free-model-drafted prompt
+pasted into a higher-reasoning model only for the complex slice.
+Written up anonymously in CUSTOMER_CONVERSATIONS.md with the honest
+limitation that these are cost-avoiding student/indie builders, not
+paying customers: no spend figures were given and none are claimed.
+The product read: routing, context discipline and limits beat a flat
+discount, and free/local capacity is the competitor Trimline's
+honest low-savings state exists for.

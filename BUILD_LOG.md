@@ -154,7 +154,11 @@
 - **Stuck on:** `.github/workflows/ci.yml` still needs a manual push
   (GitHub App lacks workflows permission) — the one required file not
   yet in the repo besides RETRO.md (Day 6). Customer conversations
-  still pending — asks prepared, replies not yet recorded. Intake
+  recorded the same evening (22 Dec): Arc asked friends how they cut
+  API costs and relayed three replies, written up anonymously in
+  CUSTOMER_CONVERSATIONS.md. Honest limitation recorded there: they
+  are student/indie builders avoiding paid APIs, not paying
+  customers with stated spend, so willingness to pay is unproven. Intake
   still dark until `INTAKE_LLM_API_KEY` is set in the Render
   environment. Computer Networks exam and the submission deadline are
   both 24 Dec, so submission-ready by 23 Dec.
