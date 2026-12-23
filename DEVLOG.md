@@ -79,3 +79,16 @@ paying customers: no spend figures were given and none are claimed.
 The product read: routing, context discipline and limits beat a flat
 discount, and free/local capacity is the competitor Trimline's
 honest low-savings state exists for.
+
+## 2026-12-23
+Final day before the deadline (and tomorrow's Computer Networks exam), so
+no new features: RETRO.md written from the build log with self-ratings left
+blank for Arc, README decisions finalised with a sample report link
+instead of screenshots — the encoded-workload link is the demo, and it
+cannot drift from what the engine actually computes. Final checklist
+against the brief: all 14 root documents present, commits on six distinct
+days, 33 tests, live URL re-verified loading with the form present.
+Still open, stated in RETRO.md rather than papered over: ci.yml needs a
+manual push (workflows permission), intake ships dark without a host key,
+and the customer conversations show cost-avoidance behaviour, not
+willingness to pay.

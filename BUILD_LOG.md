@@ -166,3 +166,41 @@
   RETRO.md draft from this log (self-ratings left for Arc), final
   checklist against every brief requirement, submission answers
   prepared for Arc's approval.
+
+## 2026-12-23 (Day 6)
+- **Hours worked:** (to fill in)
+- **Shipped today:** RETRO.md drafted from this log — what shipped each
+  day, what went well, what was hard, known gaps stated plainly, next
+  steps; self-ratings left blank for Arc. README decisions finalised
+  (no longer marked draft) and the screenshots TODO replaced with a
+  sample report link: an illustrative two-workload example encoded in
+  the URL and recomputed server-side, so the demo cannot drift from
+  the engine's actual numbers. Final checklist against the brief:
+  all 14 required root documents present (README, DEVLOG, BUILD_LOG,
+  RETRO, TESTS, PRICING_SOURCES, MODEL_TIERS, PROMPTS, GTM,
+  UNIT_ECONOMICS, CUSTOMER_CONVERSATIONS, LANDING_COPY, METRICS,
+  ARCHITECTURE); commits on six distinct calendar days (18–23 Dec);
+  33 tests including the no-double-counting proof and LLM-output
+  validation tests; prices sourced to official pages checked 19 Dec;
+  no secrets in the repo (scanned today); LLM calls server-side only
+  with the daily visitor-cost cap hard-clamped under $5; Lighthouse
+  mobile 99/100/100 from Day 5 against the production build. Live URL
+  re-verified today in a browser: page loads after the Render
+  free-tier wake-up, hero and workload form present, no errors.
+  Submission answers prepared for Arc's approval — not submitted.
+  Typecheck, lint (0 errors, 2 pre-existing warnings in config files)
+  and 33/33 tests green; production build re-run before push.
+- **Learned:** The last day is for honesty passes, not features. Every
+  gap that could not be closed in exam week (CI file, intake key,
+  paying-customer conversations) is now written down in RETRO.md
+  where a reviewer will find it, instead of being left as a silent
+  TODO.
+- **Stuck on:** `.github/workflows/ci.yml` still needs Arc's manual
+  push (GitHub App lacks workflows permission) — checked on GitHub
+  today, still absent. Intake still dark until `INTAKE_LLM_API_KEY`
+  is set in the Render environment. RETRO self-ratings and the
+  submission itself are Arc's.
+- **Tomorrow:** Computer Networks exam in the morning; final
+  verification only (repo public, live URL reachable, files at root,
+  green CI if ci.yml has been pushed), then Arc approves and submits
+  well before 11:59 PM IST.

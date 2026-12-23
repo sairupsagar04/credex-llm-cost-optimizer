@@ -10,7 +10,12 @@ sayable, and it describes the outcome (a smaller number) rather than the mechani
 
 **Live URL:** https://trimline-llm-cost-optimizer.onrender.com (Render free
 tier — first hit after idle can take ~1 minute to wake; warm TTFB ~0.5 s)
-**Screenshots / demo video:** TODO (Day 6)
+
+**Try a sample report:** [support chat + nightly summarisation, worked
+example](https://trimline-llm-cost-optimizer.onrender.com/report/eyJ2IjoxLCJsaW5lcyI6W3sibGFiZWwiOiJTdXBwb3J0IGNoYXQgYXNzaXN0YW50IiwibW9kZWxJZCI6ImNsYXVkZS1zb25uZXQtNS41IiwicmVxdWVzdHNQZXJNb250aCI6MjAwMDAwLCJhdmdJbnB1dFRva2VucyI6MzAwMCwiYXZnT3V0cHV0VG9rZW5zIjo1MDAsInRhc2tUeXBlIjoiY2hhdCIsInF1YWxpdHkiOiJnb29kLWVub3VnaCIsInJlcGVhdGVkUHJlZml4U2hhcmUiOjAuNCwiZGVsYXlhYmxlU2hhcmUiOjAuMSwicm91dGFibGVTaGFyZSI6MC41fSx7ImxhYmVsIjoiTmlnaHRseSBzdW1tYXJpc2F0aW9uIiwibW9kZWxJZCI6ImdwdC02LjItc29sIiwicmVxdWVzdHNQZXJNb250aCI6MzAwMDAsImF2Z0lucHV0VG9rZW5zIjo4MDAwLCJhdmdPdXRwdXRUb2tlbnMiOjgwMCwidGFza1R5cGUiOiJzdW1tYXJpc2F0aW9uIiwicXVhbGl0eSI6Imdvb2QtZW5vdWdoIiwicmVwZWF0ZWRQcmVmaXhTaGFyZSI6MC4yLCJkZWxheWFibGVTaGFyZSI6MC45LCJyb3V0YWJsZVNoYXJlIjowLjN9XX0)
+— the workload is encoded in the link and recomputed server-side, so this
+example always shows the same numbers the cost engine produces. The inputs
+are illustrative, not a real customer's.
 
 ## Quick start
 
@@ -37,7 +42,7 @@ Environment variables (all optional locally):
 - `INTAKE_DAILY_BUDGET_USD` — daily visitor-cost cap for intake
   (default $4, hard-clamped under $5). See PROMPTS.md.
 
-## Decisions (draft — five trade-offs, finalised Day 6)
+## Decisions (five trade-offs)
 
 1. **Next.js + TypeScript** over a SPA + separate API: one deployable, server routes
    for the LLM intake and lead capture, typed cost engine shared by UI and tests.
@@ -79,3 +84,13 @@ shareable report 200 with correct absolute OG image URL, OG PNG 1200×630,
 bad report link 404, intake 503 + manual fallback (no key configured).
 Lighthouse mobile against the production build: Performance 99,
 Accessibility 100, Best Practices 100 (brief targets 85/90/90).
+Day 6 (23 Dec 2026): RETRO.md written from the build log (self-ratings left
+for Arc), README decisions finalised and a sample report link added above,
+final checklist against the brief, submission answers prepared. Known gaps
+stated in RETRO.md: `.github/workflows/ci.yml` still needs a manual push
+(GitHub App lacks workflows permission), plain-English intake still ships
+dark until `INTAKE_LLM_API_KEY` is set on the host, and the three customer
+conversations are with cost-avoiding student/indie builders, not paying
+customers — willingness to pay is unproven and not claimed. Live URL
+re-verified today: home page loads (after the free-tier wake-up) with the
+workload form present and no errors. 33/33 tests, typecheck and lint green.
